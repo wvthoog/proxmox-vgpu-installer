@@ -6,6 +6,94 @@ IFS=$'\n\t'
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 CONFIG_FILE="$SCRIPT_DIR/config.txt"
 
+# Load library modules (v1.8+)
+# Week 1 modules
+if [ -f "$SCRIPT_DIR/lib/common.sh" ]; then
+    source "$SCRIPT_DIR/lib/common.sh"
+else
+    echo "ERROR: Required library lib/common.sh not found"
+    exit 1
+fi
+
+if [ -f "$SCRIPT_DIR/lib/config.sh" ]; then
+    source "$SCRIPT_DIR/lib/config.sh"
+else
+    echo "ERROR: Required library lib/config.sh not found"
+    exit 1
+fi
+
+# Week 2 modules (core functionality)
+if [ -f "$SCRIPT_DIR/lib/driver-manager.sh" ]; then
+    source "$SCRIPT_DIR/lib/driver-manager.sh"
+else
+    echo "ERROR: Required library lib/driver-manager.sh not found"
+    exit 1
+fi
+
+if [ -f "$SCRIPT_DIR/lib/kernel-manager.sh" ]; then
+    source "$SCRIPT_DIR/lib/kernel-manager.sh"
+else
+    echo "ERROR: Required library lib/kernel-manager.sh not found"
+    exit 1
+fi
+
+if [ -f "$SCRIPT_DIR/lib/secure-boot.sh" ]; then
+    source "$SCRIPT_DIR/lib/secure-boot.sh"
+else
+    echo "ERROR: Required library lib/secure-boot.sh not found"
+    exit 1
+fi
+
+if [ -f "$SCRIPT_DIR/lib/gpu-detect.sh" ]; then
+    source "$SCRIPT_DIR/lib/gpu-detect.sh"
+else
+    echo "ERROR: Required library lib/gpu-detect.sh not found"
+    exit 1
+fi
+
+# Week 3 modules (advanced functionality)
+if [ -f "$SCRIPT_DIR/lib/repo-manager.sh" ]; then
+    source "$SCRIPT_DIR/lib/repo-manager.sh"
+else
+    echo "ERROR: Required library lib/repo-manager.sh not found"
+    exit 1
+fi
+
+if [ -f "$SCRIPT_DIR/lib/guest-drivers.sh" ]; then
+    source "$SCRIPT_DIR/lib/guest-drivers.sh"
+else
+    echo "ERROR: Required library lib/guest-drivers.sh not found"
+    exit 1
+fi
+
+if [ -f "$SCRIPT_DIR/lib/guest-drivers-auto.sh" ]; then
+    source "$SCRIPT_DIR/lib/guest-drivers-auto.sh"
+else
+    echo "ERROR: Required library lib/guest-drivers-auto.sh not found"
+    exit 1
+fi
+
+if [ -f "$SCRIPT_DIR/lib/host-drivers-auto.sh" ]; then
+    source "$SCRIPT_DIR/lib/host-drivers-auto.sh"
+else
+    echo "ERROR: Required library lib/host-drivers-auto.sh not found"
+    exit 1
+fi
+
+if [ -f "$SCRIPT_DIR/lib/vgpu-unlock.sh" ]; then
+    source "$SCRIPT_DIR/lib/vgpu-unlock.sh"
+else
+    echo "ERROR: Required library lib/vgpu-unlock.sh not found"
+    exit 1
+fi
+
+if [ -f "$SCRIPT_DIR/lib/fastapi-dls.sh" ]; then
+    source "$SCRIPT_DIR/lib/fastapi-dls.sh"
+else
+    echo "ERROR: Required library lib/fastapi-dls.sh not found"
+    exit 1
+fi
+
 # Variables
 LOG_FILE="$SCRIPT_DIR/debug.log"
 DEBUG=false
@@ -13,7 +101,7 @@ STEP="${STEP:-1}"
 URL="${URL:-}"
 FILE="${FILE:-}"
 DRIVER_VERSION="${DRIVER_VERSION:-}"
-SCRIPT_VERSION=1.75
+SCRIPT_VERSION=1.8
 VGPU_DIR="$SCRIPT_DIR"
 VGPU_SUPPORT="${VGPU_SUPPORT:-}"
 VGPU_HELPER_STATUS="${VGPU_HELPER_STATUS:-}"
@@ -64,11 +152,15 @@ register_guest_driver() {
     fi
 }
 
-load_static_guest_driver_catalog() {
+load_auto_guest_driver_catalog() {
     while IFS='|' read -r branch linux_url windows_url; do
         [ -z "$branch" ] && continue
         register_guest_driver "$branch" "$linux_url" "$windows_url"
     done <<'CATALOG'
+20.1|https://storage.googleapis.com/nvidia-drivers-us-public/GRID/vGPU20.1/NVIDIA-Linux-x86_64-595.71.05-grid.run|https://storage.googleapis.com/nvidia-drivers-us-public/GRID/vGPU20.1/596.36_grid_win10_win11_server2022_server_2025_dch_64bit_international.exe
+20.0|https://storage.googleapis.com/nvidia-drivers-us-public/GRID/vGPU20.0/NVIDIA-Linux-x86_64-595.58.03-grid.run|https://storage.googleapis.com/nvidia-drivers-us-public/GRID/vGPU20.0/595.97_grid_win10_win11_server2022_server_2025_dch_64bit_international.exe
+19.5|https://storage.googleapis.com/nvidia-drivers-us-public/GRID/vGPU19.5/NVIDIA-Linux-x86_64-580.159.03-grid.run|https://storage.googleapis.com/nvidia-drivers-us-public/GRID/vGPU19.5/582.53_grid_win10_win11_server2022_server_2025_dch_64bit_international.exe
+19.4|https://storage.googleapis.com/nvidia-drivers-us-public/GRID/vGPU19.4/NVIDIA-Linux-x86_64-580.126.09-grid.run|https://storage.googleapis.com/nvidia-drivers-us-public/GRID/vGPU19.4/582.16_grid_win10_win11_server2022_server2025_dch_64bit_international.exe
 19.3|https://storage.googleapis.com/nvidia-drivers-us-public/GRID/vGPU19.3/NVIDIA-Linux-x86_64-580.105.08-grid.run|https://storage.googleapis.com/nvidia-drivers-us-public/GRID/vGPU19.3/581.80_grid_win10_win11_server2022_server2025_dch_64bit_international.exe
 19.2|https://storage.googleapis.com/nvidia-drivers-us-public/GRID/vGPU19.2/NVIDIA-Linux-x86_64-580.95.05-grid.run|https://storage.googleapis.com/nvidia-drivers-us-public/GRID/vGPU19.2/581.42_grid_win10_win11_server2019_server2022_server2025_dch_64bit_international.exe
 19.1|https://storage.googleapis.com/nvidia-drivers-us-public/GRID/vGPU19.1/NVIDIA-Linux-x86_64-580.82.07-grid.run|https://storage.googleapis.com/nvidia-drivers-us-public/GRID/vGPU19.1/581.15_grid_win10_win11_server2022_dch_64bit_international.exe
@@ -175,7 +267,7 @@ load_static_guest_driver_catalog() {
 CATALOG
 }
 
-load_static_guest_driver_catalog
+load_auto_guest_driver_catalog
 
 snapshot_run_artifacts() {
     find . -maxdepth 1 -type f -name 'NVIDIA-Linux-x86_64-*-vgpu-kvm*.run' -printf '%f\n' 2>/dev/null | LC_ALL=C sort
@@ -289,15 +381,21 @@ download_guest_driver_asset() {
 
     local target="$dest_dir/$filename"
 
+    # Check if file already exists
+    if [ -f "$target" ]; then
+        echo -e "${GREEN}[+]${NC} File already exists at $target, skipping download"
+        return 0
+    fi
+
     echo -e "${GREEN}[+]${NC} Downloading ${display_name:-guest driver}"
 
-    if command -v curl >/dev/null 2>&1; then
-        if curl -fSL "$url" -o "$target"; then
+    if command -v wget >/dev/null 2>&1; then
+        if wget -O "$target" "$url"; then
             echo -e "${GREEN}[+]${NC} Saved to $target"
             return 0
         fi
-    elif command -v wget >/dev/null 2>&1; then
-        if wget -O "$target" "$url"; then
+    elif command -v curl >/dev/null 2>&1; then
+        if curl -fSL "$url" -o "$target"; then
             echo -e "${GREEN}[+]${NC} Saved to $target"
             return 0
         fi
@@ -526,6 +624,12 @@ download_driver_file() {
     local driver_url="$1"
     local driver_filename="$2"
 
+    # Check if file already exists
+    if [ -f "$driver_filename" ]; then
+        echo -e "${GREEN}[+]${NC} Driver file already exists, skipping download"
+        return 0
+    fi
+
     if [[ "$driver_url" == https://mega.nz/* ]]; then
         if ! command -v megadl >/dev/null 2>&1; then
             echo -e "${RED}[!]${NC} megadl is required to download from Mega.nz. Install megatools or provide an alternate URL."
@@ -537,13 +641,13 @@ download_driver_file() {
             exit 1
         fi
     else
-        if command -v curl >/dev/null 2>&1; then
-            if ! curl -fSL "$driver_url" -o "$driver_filename"; then
+        if command -v wget >/dev/null 2>&1; then
+            if ! wget -O "$driver_filename" "$driver_url"; then
                 echo -e "${RED}[!]${NC} Download failed."
                 exit 1
             fi
-        elif command -v wget >/dev/null 2>&1; then
-            if ! wget -O "$driver_filename" "$driver_url"; then
+        elif command -v curl >/dev/null 2>&1; then
+            if ! curl -fSL "$driver_url" -o "$driver_filename"; then
                 echo -e "${RED}[!]${NC} Download failed."
                 exit 1
             fi
@@ -594,6 +698,10 @@ register_driver() {
 }
 
 # Driver registry (URLs requiring authenticated access are left empty for manual supply)
+register_driver "20.1" "20.1 (595.71.03)" "NVIDIA-Linux-x86_64-595.71.03-vgpu-kvm.run" "" "" "" "Native GPUs only (Kernel 7.x support)"
+register_driver "20.0" "20.0 (595.58.02)" "NVIDIA-Linux-x86_64-595.58.02-vgpu-kvm.run" "https://alist.homelabproject.cc/d/foxipan/vGPU/20.0/NVIDIA-GRID-Linux-KVM-595.58.02-595.58.03-595.97/Host_Drivers/NVIDIA-Linux-x86_64-595.58.02-vgpu-kvm.run" "3252ebe2aa8e58faf82341e441ec0756" "" "Native GPUs only (Kernel 7.x support)"
+register_driver "19.5" "19.5 (580.159.01)" "NVIDIA-Linux-x86_64-580.159.01-vgpu-kvm.run" "https://alist.homelabproject.cc/d/foxipan/vGPU/19.5/NVIDIA-GRID-Linux-KVM-580.159.01-580.159.03-582.53/Host_Drivers/NVIDIA-Linux-x86_64-580.159.01-vgpu-kvm.run" "ea4f106e96dd811ffe954f836186d09f" "" "Native GPUs only"
+register_driver "19.4" "19.4 (580.126.08)" "NVIDIA-Linux-x86_64-580.126.08-vgpu-kvm.run" "https://alist.homelabproject.cc/d/foxipan/vGPU/19.4/NVIDIA-GRID-Linux-KVM-580.126.08-580.126.09-582.16/Host_Drivers/NVIDIA-Linux-x86_64-580.126.08-vgpu-kvm.run" "37dbb9b6d953e3f2ac78b2ab6226a502" "" "Native GPUs only"
 register_driver "19.3" "19.3 (580.105.06)" "NVIDIA-Linux-x86_64-580.150.06-vgpu-kvm.run" "https://alist.homelabproject.cc/d/foxipan/vGPU/19.3/NVIDIA-GRID-Linux-KVM-580.105.06-580.105.08-581.80/Host_Drivers/NVIDIA-Linux-x86_64-580.105.06-vgpu-kvm.run" "2642fd16b3ce643065d5a11a6b860acb" "" "Native GPUs only (Select this for most situations.)"
 register_driver "19.2" "19.2 (580.95.02)" "NVIDIA-Linux-x86_64-580.95.02-vgpu-kvm.run" "https://alist.homelabproject.cc/d/foxipan/vGPU/19.2/NVIDIA-GRID-Linux-KVM-580.95.02-580.95.05-581.42/Host_Drivers/NVIDIA-Linux-x86_64-580.95.02-vgpu-kvm.run" "9447d6f2e3c73e5fd84c0368444fa1d8" "" "Native GPUs only (no patch file available)"
 register_driver "19.1" "19.1 (580.82.02)" "NVIDIA-Linux-x86_64-580.82.02-vgpu-kvm.run" "https://alist.homelabproject.cc/d/foxipan/vGPU/19.1/NVIDIA-GRID-Linux-KVM-580.82.02-580.82.07-581.15/Host_Drivers/NVIDIA-Linux-x86_64-580.82.02-vgpu-kvm.run" "fe3ecc481c3332422f33b6fab1d51a36" "" "Native GPUs only (no patch file available)"
@@ -935,6 +1043,7 @@ secure_boot_precheck() {
     fi
 
     echo -e "${GREEN}[+]${NC} Secure Boot detected."
+    echo -e "${CYAN}[i]${NC} Secure Boot requires kernel modules to be signed."
 
     if secure_boot_key_enrolled; then
         echo -e "${GREEN}[+]${NC} Secure Boot signing certificate already enrolled."
@@ -946,9 +1055,16 @@ secure_boot_precheck() {
     if [[ "${SECURE_BOOT_PENDING}" == "1" ]]; then
         echo -e "${YELLOW}[-]${NC} Secure Boot enrollment still pending."
         echo -e "${YELLOW}[-]${NC} Please reboot, approve the MOK enrollment, then rerun this installer."
+        echo -e "${CYAN}[i]${NC} During boot, you will see a blue MOK Management screen."
+        echo -e "${CYAN}[i]${NC} Select 'Enroll MOK' -> 'Continue' -> Enter the password you set -> 'Reboot'"
         exit 0
     fi
 
+    # Issue #14 - Warn about unsigned kernel installation
+    echo -e "${YELLOW}[!]${NC} WARNING: Installing drivers with Secure Boot enabled requires signed modules."
+    echo -e "${YELLOW}[!]${NC} The installer will generate and enroll a signing key."
+    echo -e "${CYAN}[i]${NC} You will need to approve this key on next reboot to avoid 'bad shim signature' errors."
+    
     prepare_secure_boot_enrollment
 }
 
@@ -978,6 +1094,75 @@ fi
 
 SECURE_BOOT_PENDING="${SECURE_BOOT_PENDING:-0}"
 SECURE_BOOT_READY="${SECURE_BOOT_READY:-0}"
+
+# Helper function to check if DRIVER_VERSION contains a specific version
+contains_version() {
+    local version="$1"
+    if [[ "$DRIVER_VERSION" == *"$version"* ]]; then
+        return 0
+    else
+        return 1
+    fi
+}
+
+# Helper function to compare kernel versions
+kernel_version_compare() {
+    ver1=$1
+    ver2=$2
+    printf '%s\n' "$ver1" "$ver2" | sort -V -r | head -n 1
+}
+
+# Helper function to query GPU information from database
+query_gpu_info() {
+    local gpu_device_id="$1"
+    local query_result=$(sqlite3 gpu_info.db "SELECT * FROM gpu_info WHERE deviceid='$gpu_device_id';")
+    echo "$query_result"
+}
+
+# Helper function to update GRUB configuration
+update_grub() {
+    # Checking CPU architecture
+    echo -e "${GREEN}[+]${NC} Checking CPU architecture"
+    vendor_id=$(cat /proc/cpuinfo | grep vendor_id | awk 'NR==1{print $3}')
+
+    if [ "$vendor_id" = "AuthenticAMD" ]; then
+        echo -e "${GREEN}[+]${NC} Your CPU vendor id: ${YELLOW}${vendor_id}"
+        # Check if the required options are already present in GRUB_CMDLINE_LINUX_DEFAULT
+        if grep -q "amd_iommu=on iommu=pt" /etc/default/grub; then
+            echo -e "${YELLOW}[-]${NC} AMD IOMMU options are already set in GRUB_CMDLINE_LINUX_DEFAULT"
+        else
+            sed -i '/GRUB_CMDLINE_LINUX_DEFAULT/s/"$/ amd_iommu=on iommu=pt"/' /etc/default/grub
+            echo -e "${GREEN}[+]${NC} AMD IOMMU options added to GRUB_CMDLINE_LINUX_DEFAULT"
+        fi
+    elif [ "$vendor_id" = "GenuineIntel" ]; then
+        echo -e "${GREEN}[+]${NC} Your CPU vendor id: ${YELLOW}${vendor_id}${NC}"
+        # Check if the required options are already present in GRUB_CMDLINE_LINUX_DEFAULT
+        if grep -q "intel_iommu=on iommu=pt" /etc/default/grub; then
+            echo -e "${YELLOW}[-]${NC} Intel IOMMU options are already set in GRUB_CMDLINE_LINUX_DEFAULT"
+        else
+            sed -i '/GRUB_CMDLINE_LINUX_DEFAULT/s/"$/ intel_iommu=on iommu=pt"/' /etc/default/grub
+            echo -e "${GREEN}[+]${NC} Intel IOMMU options added to GRUB_CMDLINE_LINUX_DEFAULT"
+        fi
+    else
+        echo -e "${RED}[!]${NC} Unknown CPU architecture. Unable to configure GRUB"
+        exit 1
+    fi           
+    # Update GRUB
+    #echo "updating grub"
+    run_command "Updating GRUB" "info" "update-grub"
+}
+
+# Helper function to prompt for user confirmation
+confirm_action() {
+    local message="$1"
+    echo -en "${GREEN}[?]${NC} $message (y/n): "
+    read confirmation
+    if [ "$confirmation" = "y" ] || [ "$confirmation" = "Y" ]; then
+        return 0  # Return success
+    else
+        return 1  # Return failure
+    fi
+}
 
 # Function to display usage information
 display_usage() {
@@ -1458,8 +1643,8 @@ perform_step_two() {
         # Extract filename from URL
         driver_filename=$(extract_filename_from_url "$URL")
 
-        # Download the file using curl
-        run_command "Downloading $driver_filename" "info" "curl -s -o $driver_filename -L $URL"
+        # Download the file using wget
+        run_command "Downloading $driver_filename" "info" "wget -O $driver_filename $URL"
 
         if [[ "$driver_filename" == *.zip ]]; then
             # Extract the zip file
@@ -1511,15 +1696,6 @@ perform_step_two() {
         fi
     else
 
-        contains_version() {
-            local version="$1"
-            if [[ "$DRIVER_VERSION" == *"$version"* ]]; then
-                return 0
-            else
-                return 1
-            fi
-        }
-
         case "$major_version" in
             9)
                 echo -e "${YELLOW}[-]${NC} You are running Proxmox version $version"
@@ -1562,55 +1738,39 @@ perform_step_two() {
         DRIVER_VERSION="$driver_version"
         sync_fastapi_flag
 
+        # Auto-discover host driver from alist if no URL registered
+        if [ -z "$URL" ] && [ -z "$driver_url" ]; then
+            log_info "Auto-discovering host driver from alist..."
+            if driver_url=$(find_host_driver "$driver_version" 2>/dev/null); then
+                # Display URL without the |zip marker
+                display_url="${driver_url%|zip}"
+                log_info "Found host driver: $display_url"
+            fi
+        fi
+
         if [ -z "$URL" ] && [ -z "$driver_url" ]; then
             echo -e "${RED}[!]${NC} No download URL registered for $driver_filename. Provide the file manually or use --url."
             exit 1
         fi
 
         if [ -z "$URL" ]; then
-            # Check if driver file already exists and validate MD5
+            # Check if driver file already exists
             if [ -e "$driver_filename" ]; then
-                if [ -n "$md5" ]; then
-                    current_md5=$(md5sum "$driver_filename" | awk '{print $1}')
-                    if [ "$current_md5" == "$md5" ]; then
-                        echo -e "${GREEN}[+]${NC} Driver file $driver_filename already exists and MD5 checksum matches. Skipping download."
-                    else
-                        echo -e "${YELLOW}[-]${NC} Driver file $driver_filename exists but MD5 checksum does not match."
-                        echo -e "${YELLOW}[-]${NC} Expected MD5: $md5"
-                        echo -e "${YELLOW}[-]${NC} Current MD5: $current_md5"
-                        echo -e "${YELLOW}[-]${NC} Re-downloading the file..."
-                        
-                        # Backup old file and download new one
-                        mv "$driver_filename" "$driver_filename.bak"
-                        echo -e "${YELLOW}[-]${NC} Moved $driver_filename to $driver_filename.bak"
-                        
-                        # Download the driver
-                        download_driver_file "$driver_url" "$driver_filename"
-                    fi
-                else
-                    echo -e "${YELLOW}[-]${NC} Driver file $driver_filename exists but no MD5 checksum available for validation."
-                    echo -e "${YELLOW}[-]${NC} Using existing file. If you want to re-download, please remove the file manually."
-                fi
+                echo -e "${GREEN}[+]${NC} Driver file $driver_filename already exists. Using existing file."
             else
-                # File does not exist, proceed with download
-                echo -e "${GREEN}[+]${NC} Downloading vGPU $driver_filename host driver"
-                download_driver_file "$driver_url" "$driver_filename"
-            fi
-            
-            # MD5 validation after download (if file was downloaded or needs validation)
-            if [ -n "$md5" ] && [ ! -e "$driver_filename.bak" ] || [ -e "$driver_filename" ]; then
-                downloaded_md5=$(md5sum "$driver_filename" | awk '{print $1}')
-                if [ "$downloaded_md5" != "$md5" ]; then
-                    echo -e "${RED}[!]${NC} MD5 checksum mismatch. Downloaded file is corrupt."
-                    echo ""
-                    read -p "$(echo -e "${BLUE}[?]${NC}Do you want to continue? (y/n): ")" choice
-                    echo ""
-                    if [ "$choice" != "y" ]; then
-                        echo "Exiting script."
+                # Auto-download using host-drivers-auto module
+                if [ -n "$driver_url" ]; then
+                    echo -e "${GREEN}[+]${NC} Downloading vGPU $driver_filename host driver"
+                    if downloaded_file=$(download_host_driver "$driver_url" "."); then
+                        # Rename to expected filename if different
+                        if [ "$(basename "$downloaded_file")" != "$driver_filename" ]; then
+                            mv "$downloaded_file" "$driver_filename"
+                        fi
+                        echo -e "${GREEN}[+]${NC} Download completed: $driver_filename"
+                    else
+                        echo -e "${RED}[!]${NC} Failed to download driver"
                         exit 1
                     fi
-                else
-                    echo -e "${GREEN}[+]${NC} MD5 checksum matched. Downloaded file is valid."
                 fi
             fi
         fi
@@ -1754,12 +1914,15 @@ perform_step_two() {
         echo -e "${YELLOW}[-]${NC} Skipping enable for nvidia-vgpu-mgr.service (unit not found)."
     fi
 
-    # Enable SR-IOV capabilites for supported Native vGPU cards if available (wait for 5 seconds)
+    # Enable SR-IOV capabilites for supported Native vGPU cards (wait for 5 seconds)
 	sleep 5
 
     if [ "$VGPU_SUPPORT" = "Native" ]; then
-      run_command "Enable SR-IOV" "info" "systemctl enable --now pve-nvidia-sriov@ALL.service"
-      run_command "List vGPU VFs" "info" "lspci -d 10de:"
+        run_command "Enable SR-IOV" "info" "systemctl enable --now pve-nvidia-sriov@ALL.service" || {
+            echo -e "${YELLOW}[-]${NC} SR-IOV service not available or failed to start, but continuing installation."
+        }
+        echo -e "${GREEN}[+]${NC} Listing vGPU VFs:"
+        lspci -d 10de: || true
 	fi
 
     if [ "${FASTAPI_WARNING}" = "1" ]; then
@@ -1780,59 +1943,6 @@ perform_step_two() {
     print_installation_summary "$driver_version" "$driver_filename"
 }
 
-print_guest_driver_guidance() {
-    local branch="$1"
-    local driver_filename="$2"
-
-    if [[ -z "$branch" ]]; then
-        printf "%b\n" "${GREEN}[+]${NC} Guest drivers matching ${driver_filename} can be downloaded automatically via the prompts above or main menu option 5."
-        return
-    fi
-
-    case "$branch" in
-        19.*)
-            printf "%b\n" "${BLUE}[i]${NC} NVIDIA's enterprise portal still hosts the 19.x catalog if you need an alternate source."
-            ;;
-        18.*)
-            printf "%b\n" "${BLUE}[i]${NC} NVIDIA's enterprise portal remains a fallback for 18.x guest drivers if direct downloads are unavailable."
-            ;;
-        17.4)
-            printf "%b\n" "${BLUE}[i]${NC} Reference guest driver version: 550.127.06"
-            ;;
-        17.3)
-            printf "%b\n" "${BLUE}[i]${NC} Reference guest driver version: 550.90.05"
-            ;;
-        17.0)
-            printf "%b\n" "${BLUE}[i]${NC} Manual download references:"
-            printf "%b\n" "${BLUE}[i]${NC}   Linux: https://storage.googleapis.com/nvidia-drivers-us-public/GRID/vGPU17.0/NVIDIA-Linux-x86_64-550.54.14-grid.run"
-            printf "%b\n" "${BLUE}[i]${NC}   Windows: https://storage.googleapis.com/nvidia-drivers-us-public/GRID/vGPU17.0/551.61_grid_win10_win11_server2022_dch_64bit_international.exe"
-            ;;
-        16.4)
-            printf "%b\n" "${BLUE}[i]${NC} Manual download references:"
-            printf "%b\n" "${BLUE}[i]${NC}   Linux: https://storage.googleapis.com/nvidia-drivers-us-public/GRID/vGPU16.4/NVIDIA-Linux-x86_64-535.161.07-grid.run"
-            printf "%b\n" "${BLUE}[i]${NC}   Windows: https://storage.googleapis.com/nvidia-drivers-us-public/GRID/vGPU16.4/538.33_grid_win10_win11_server2019_server2022_dch_64bit_international.exe"
-            ;;
-        16.2)
-            printf "%b\n" "${BLUE}[i]${NC} Manual download references:"
-            printf "%b\n" "${BLUE}[i]${NC}   Linux: https://storage.googleapis.com/nvidia-drivers-us-public/GRID/vGPU16.2/NVIDIA-Linux-x86_64-535.129.03-grid.run"
-            printf "%b\n" "${BLUE}[i]${NC}   Windows: https://storage.googleapis.com/nvidia-drivers-us-public/GRID/vGPU16.2/537.70_grid_win10_win11_server2019_server2022_dch_64bit_international.exe"
-            ;;
-        16.1)
-            printf "%b\n" "${BLUE}[i]${NC} Manual download references:"
-            printf "%b\n" "${BLUE}[i]${NC}   Linux: https://storage.googleapis.com/nvidia-drivers-us-public/GRID/vGPU16.1/NVIDIA-Linux-x86_64-535.104.05-grid.run"
-            printf "%b\n" "${BLUE}[i]${NC}   Windows: https://storage.googleapis.com/nvidia-drivers-us-public/GRID/vGPU16.1/537.13_grid_win10_win11_server2019_server2022_dch_64bit_international.exe"
-            ;;
-        16.0)
-            printf "%b\n" "${BLUE}[i]${NC} Manual download references:"
-            printf "%b\n" "${BLUE}[i]${NC}   Linux: https://storage.googleapis.com/nvidia-drivers-us-public/GRID/vGPU16.0/NVIDIA-Linux-x86_64-535.54.03-grid.run"
-            printf "%b\n" "${BLUE}[i]${NC}   Windows: https://storage.googleapis.com/nvidia-drivers-us-public/GRID/vGPU16.0/536.25_grid_win10_win11_server2019_server2022_dch_64bit_international.exe"
-            ;;
-        *)
-            printf "%b\n" "${BLUE}[i]${NC} NVIDIA's enterprise portal remains a fallback source if the automated download catalog is unreachable."
-            ;;
-    esac
-}
-
 
 # Check for root
 if [[ $EUID -ne 0 ]]; then
@@ -1847,8 +1957,8 @@ echo -e "${YELLOW} _   __${GREEN}/ ____/ __ \/ / / /  /  _/___  _____/ /_____ _/
 echo -e "${YELLOW}| | / /${GREEN} / __/ /_/ / / / /   / // __ \/ ___/ __/ __ ' / / / _\/ ___/ "
 echo -e "${YELLOW}| |/ /${GREEN} /_/ / ____/ /_/ /  _/ // / / (__  ) /_/ /_/ / / /  __/ /     "
 echo -e "${YELLOW}|___/${GREEN}\____/_/    \____/  /___/_/ /_/____/\__/\__,_/_/_/\___/_/      ${NC}"
-echo -e "${BLUE}by wvthoog.nl${NC}"
-echo -e "${BLUE}Updated by RocketRammer, LeonardSEO, Anomixer${NC}"
+echo -e "${GREEN}By anomixer${NC} (based on wvthoog.nl's v1.1 script)"
+echo -e "${GREEN}Thanks to: RocketRammer, LeonardSEO${NC}"
 echo -e ""
 echo -e "Welcome to the Nvidia vGPU installer version $SCRIPT_VERSION for Proxmox"
 echo -e "This system is running Proxmox version ${version} with kernel ${kernel}"
@@ -1899,31 +2009,48 @@ case $STEP in
             # APT update/upgrade
             run_command "Running APT Update" "info" "apt update"
 
-            # Prompt the user for confirmation
+            # Prompt the user for confirmation (Issue #12 - Added verbose option)
             echo ""
-            read -p "$(echo -e "${BLUE}[?]${NC} Do you want to proceed with APT Dist-Upgrade ? (y/n): ")" confirmation
+            echo -e "${CYAN}[i]${NC} APT Dist-Upgrade will update all packages to their latest versions."
+            echo -e "${CYAN}[i]${NC} This may take several minutes depending on your system and internet speed."
+            read -p "$(echo -e "${BLUE}[?]${NC} Do you want to proceed with APT Dist-Upgrade? (y/n): ")" confirmation
             echo ""
 
             # Check user's choice
             if [ "$confirmation" == "y" ]; then
-                #echo "running apt dist-upgrade"
-                run_command "Running APT Dist-Upgrade (...this might take some time)" "info" "apt dist-upgrade -y"
+                echo -e "${GREEN}[+]${NC} Starting APT Dist-Upgrade..."
+                echo -e "${CYAN}[i]${NC} You can monitor progress below:"
+                run_command "Running APT Dist-Upgrade" "info" "apt dist-upgrade -y"
+                echo -e "${GREEN}[+]${NC} APT Dist-Upgrade completed successfully."
             else
                 echo -e "${YELLOW}[-]${NC} Skipping APT Dist-Upgrade"
+                echo -e "${YELLOW}[-]${NC} Note: Skipping may cause compatibility issues with newer drivers."
             fi          
 
-            # APT installing packages
+            # APT installing packages (Issue #7 - Improved header installation)
             # Ensure required tooling for kernel builds, downloads, and secure boot signing
-            run_command "Installing packages" "info" "apt install -y git build-essential dkms proxmox-kernel-$(uname -r) proxmox-headers-$(uname -r) mdevctl wget curl megatools jq mokutil"
-			ensure_kernel_headers
+            echo -e "${GREEN}[+]${NC} Installing required packages..."
+            echo -e "${CYAN}[i]${NC} This includes: git, build-essential, dkms, kernel headers, and utilities"
+            
+            # Install base packages first
+            run_command "Installing base packages" "info" "apt install -y git build-essential dkms mdevctl wget curl megatools jq mokutil unzip pve-nvidia-vgpu-helper"
+            
+            # Install kernel and headers with better error handling
+            kernel_version=$(uname -r)
+            echo -e "${CYAN}[i]${NC} Current kernel: $kernel_version"
+            
+            if ! run_command "Installing kernel package" "info" "apt install -y proxmox-kernel-$kernel_version" 2>/dev/null; then
+                echo -e "${YELLOW}[-]${NC} Kernel package not available, may already be installed"
+            fi
+            
+            if ! run_command "Installing kernel headers" "info" "apt install -y proxmox-headers-$kernel_version" 2>/dev/null; then
+                echo -e "${YELLOW}[-]${NC} Proxmox headers not available, trying alternative..."
+                ensure_kernel_headers
+            else
+                ensure_kernel_headers
+            fi
 
             # Pinning the kernel
-            kernel_version_compare() {
-                ver1=$1
-                ver2=$2
-                printf '%s\n' "$ver1" "$ver2" | sort -V -r | head -n 1
-            }
-
             if command -v pve-nvidia-vgpu-helper >/dev/null 2>&1 && [ "${VGPU_HELPER_STATUS}" != "done" ]; then
                 echo -e "${GREEN}[+]${NC} Detected pve-nvidia-vgpu-helper."
                 echo -e "${YELLOW}[-]${NC} This tool prepares headers, DKMS dependencies and kernel settings for vGPU."
@@ -1963,12 +2090,6 @@ case $STEP in
             fi
 
             # Running NVIDIA GPU checks
-            query_gpu_info() {
-            local gpu_device_id="$1"
-            local query_result=$(sqlite3 gpu_info.db "SELECT * FROM gpu_info WHERE deviceid='$gpu_device_id';")
-            echo "$query_result"
-            }
-
             gpu_info=$(lspci -nn | grep -i 'NVIDIA Corporation' | grep -Ei '(VGA compatible controller|3D controller)')
 
             # Check if no NVIDIA GPU was found
@@ -2170,38 +2291,6 @@ case $STEP in
 
             #echo "VGPU_SUPPORT: $VGPU_SUPPORT"
 
-            update_grub() {
-                # Checking CPU architecture
-                echo -e "${GREEN}[+]${NC} Checking CPU architecture"
-                vendor_id=$(cat /proc/cpuinfo | grep vendor_id | awk 'NR==1{print $3}')
-
-                if [ "$vendor_id" = "AuthenticAMD" ]; then
-                    echo -e "${GREEN}[+]${NC} Your CPU vendor id: ${YELLOW}${vendor_id}"
-                    # Check if the required options are already present in GRUB_CMDLINE_LINUX_DEFAULT
-                    if grep -q "amd_iommu=on iommu=pt" /etc/default/grub; then
-                        echo -e "${YELLOW}[-]${NC} AMD IOMMU options are already set in GRUB_CMDLINE_LINUX_DEFAULT"
-                    else
-                        sed -i '/GRUB_CMDLINE_LINUX_DEFAULT/s/"$/ amd_iommu=on iommu=pt"/' /etc/default/grub
-                        echo -e "${GREEN}[+]${NC} AMD IOMMU options added to GRUB_CMDLINE_LINUX_DEFAULT"
-                    fi
-                elif [ "$vendor_id" = "GenuineIntel" ]; then
-                    echo -e "${GREEN}[+]${NC} Your CPU vendor id: ${YELLOW}${vendor_id}${NC}"
-                    # Check if the required options are already present in GRUB_CMDLINE_LINUX_DEFAULT
-                    if grep -q "intel_iommu=on iommu=pt" /etc/default/grub; then
-                        echo -e "${YELLOW}[-]${NC} Intel IOMMU options are already set in GRUB_CMDLINE_LINUX_DEFAULT"
-                    else
-                        sed -i '/GRUB_CMDLINE_LINUX_DEFAULT/s/"$/ intel_iommu=on iommu=pt"/' /etc/default/grub
-                        echo -e "${GREEN}[+]${NC} Intel IOMMU options added to GRUB_CMDLINE_LINUX_DEFAULT"
-                    fi
-                else
-                    echo -e "${RED}[!]${NC} Unknown CPU architecture. Unable to configure GRUB"
-                    exit 1
-                fi           
-                # Update GRUB
-                #echo "updating grub"
-                run_command "Updating GRUB" "info" "update-grub"
-            }
-
             if [ "$choice" -eq 1 ]; then
                 # Check the value of VGPU_SUPPORT
                 if [ "$VGPU_SUPPORT" = "No" ]; then
@@ -2341,45 +2430,60 @@ case $STEP in
             echo ""
             echo "Clean vGPU installation"
             echo ""
-
-            # Function to prompt for user confirmation
-            confirm_action() {
-                local message="$1"
-                echo -en "${GREEN}[?]${NC} $message (y/n): "
-                read confirmation
-                if [ "$confirmation" = "y" ] || [ "$confirmation" = "Y" ]; then
-                    return 0  # Return success
-                else
-                    return 1  # Return failure
-                fi
-            }
+            echo -e "${CYAN}[i]${NC} This will help resolve issues like improperly configured kernel sources (Issue #13)"
+            echo ""
 
             # Removing previous Nvidia driver
             if confirm_action "Do you want to remove the previous Nvidia driver?"; then
-                #echo "removing previous nvidia driver"
-                run_command "Removing previous Nvidia driver" "notification" "nvidia-uninstall -s"
+                if command -v nvidia-uninstall >/dev/null 2>&1; then
+                    run_command "Removing previous Nvidia driver" "notification" "nvidia-uninstall -s" || {
+                        echo -e "${YELLOW}[-]${NC} Driver uninstall had issues, attempting DKMS cleanup..."
+                        dkms status | grep nvidia | while read -r line; do
+                            module=$(echo "$line" | cut -d',' -f1)
+                            version=$(echo "$line" | cut -d',' -f2 | tr -d ' ')
+                            echo -e "${CYAN}[i]${NC} Removing DKMS module: $module/$version"
+                            dkms remove "$module/$version" --all 2>/dev/null || true
+                        done
+                    }
+                else
+                    echo -e "${YELLOW}[-]${NC} nvidia-uninstall not found, skipping driver removal"
+                fi
+            fi
+
+            # Clean up kernel sources (Issue #13)
+            if confirm_action "Do you want to clean up kernel sources and headers?"; then
+                echo -e "${CYAN}[i]${NC} Cleaning up old kernel sources..."
+                run_command "Cleaning kernel sources" "notification" "apt autoremove -y" || true
+                run_command "Reinstalling current kernel headers" "notification" "apt install --reinstall -y proxmox-headers-$(uname -r)" || true
             fi
 
             # Removing previous vgpu_unlock-rs
             if confirm_action "Do you want to remove vgpu_unlock-rs?"; then
-                #echo "removing previous vgpu_unlock-rs"
                 run_command "Removing vgpu_unlock-rs" "notification" "rm -rf /opt/vgpu_unlock-rs"
+                # Also remove systemd overrides
+                rm -f /etc/systemd/system/nvidia-vgpud.service.d/vgpu_unlock.conf 2>/dev/null || true
+                rm -f /etc/systemd/system/nvidia-vgpu-mgr.service.d/vgpu_unlock.conf 2>/dev/null || true
+                systemctl daemon-reload
             fi
 
             # Removing vgpu-proxmox
             if confirm_action "Do you want to remove vgpu-proxmox?"; then
-                #echo "removing vgpu-proxmox"
-                run_command "Removing vgpu-proxmox" "notification" "rm -rf $VGPU_DIR/vgpu-promox"
+                run_command "Removing vgpu-proxmox" "notification" "rm -rf $VGPU_DIR/vgpu-proxmox"
             fi
 
             # Removing FastAPI-DLS
             if confirm_action "Do you want to remove vGPU licensing?"; then
-                run_command "Removing FastAPI-DLS" "notification" "docker rm -f -v wvthoog-fastapi-dls"
+                if command -v docker >/dev/null 2>&1; then
+                    run_command "Removing FastAPI-DLS" "notification" "docker rm -f -v wvthoog-fastapi-dls" || true
+                else
+                    echo -e "${YELLOW}[-]${NC} Docker not found, skipping FastAPI-DLS removal"
+                fi
             fi
 
             echo ""
-
+            echo -e "${GREEN}[+]${NC} Cleanup completed."
             echo -e "${YELLOW}[!]${NC} Reboot the Proxmox host to finish cleaning up the vGPU stack before reinstalling."
+            echo -e "${CYAN}[i]${NC} After reboot, kernel modules will be fully unloaded and you can reinstall cleanly."
             echo ""
 
             exit 0

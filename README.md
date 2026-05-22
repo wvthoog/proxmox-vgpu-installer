@@ -1,4 +1,4 @@
-# Proxmox vGPU Installer
+# Proxmox vGPU Installer v1.8
 
 A comprehensive Bash script that automates the installation and configuration of NVIDIA vGPU drivers on Proxmox VE 7, 8, and 9 hypervisors. This tool supports multiple GPU types, driver versions, and provides both native vGPU and vgpu_unlock capabilities.
 
@@ -9,11 +9,12 @@ For complete documentation on script architecture, features, and usage, visit ht
 
 ## Features
 
-- **Multi-Version Support**: Comprehensive driver support from v16.x through v19.x series
-- **Smart Driver Downloads**: Intelligent download management with file existence checking and MD5 verification - skips downloads if files already exist and match expected checksums
+- **Multi-Version Support**: Comprehensive driver support from v16.x through v20.1 series
+- **Smart Driver Downloads**: Intelligent download management with file existence checking and smart caching
+- **Kernel Compatibility**: Auto-detect kernel 7.x and suggest vGPU 20.0 or kernel downgrade
 - **Dual vGPU Modes**: Support for both native vGPU (Tesla/Quadro) and vgpu_unlock (consumer cards)
-- **Guest Driver Catalog**: Built-in catalog with curated Linux and Windows guest drivers
-- **Automated Licensing**: FastAPI-DLS licensing server deployment with Docker (for v16.x, v17.x)
+- **Auto Guest Drivers**: Online guest driver catalog with automatic URL generation from Google Cloud Storage
+- **Automated Licensing**: FastAPI-DLS licensing server deployment with Docker
 - **Multi-GPU Handling**: Automatic detection and configuration for systems with multiple GPUs
 - **Secure Boot Support**: Complete Secure Boot integration with module signing
 - **Proxmox Integration**: Seamless integration with Proxmox VE's PCI passthrough system
@@ -29,7 +30,7 @@ For complete documentation on script architecture, features, and usage, visit ht
 
 ## Quick Start
 
-1. **Clone the project from GitHub:**
+1. **Clone the repository:**
    ```bash
    git clone https://github.com/anomixer/proxmox-vgpu-installer.git
    cd proxmox-vgpu-installer
@@ -40,14 +41,14 @@ For complete documentation on script architecture, features, and usage, visit ht
    sudo bash proxmox-installer.sh
    ```
 
-2. **Follow the interactive menu:**
+3. **Follow the interactive menu:**
    - Select option 1 for new vGPU installation
    - Choose your NVIDIA driver version
    - Complete step 1 (system preparation)
    - Reboot when prompted
    - Run the script again to complete step 2 (driver installation)
 
-3. **Verify installation:**
+4. **Verify installation:**
    ```bash
    nvidia-smi vgpu
    mdevctl types
@@ -55,7 +56,40 @@ For complete documentation on script architecture, features, and usage, visit ht
 
 ## Version History
 
-Changes in version 1.75 (current release)
+Changes in version 1.8 (latest release)
+- **Auto-Discovery Host Drivers**: Host drivers auto-discovered from alist.homelabproject.cc
+  - Crawls vGPU directory for available versions via API
+  - Finds Host_Drivers/NVIDIA-Linux-x86_64-*-vgpu-kvm.run files
+  - Fallback: downloads and extracts ZIP format (e.g., 20.1)
+  - No MD5 checks needed - completely future-proof
+  - Smart caching: skips re-download if file already exists and is valid
+- **Auto-Generated Guest Drivers**: Guest driver URLs now auto-generated from Google Cloud Storage
+  - Online catalog reload before downloads
+  - Automatic URL construction from vGPU branch and driver versions
+  - Easy maintenance - just update version mapping table
+- **Kernel 7.x Support**: Added vGPU 20.0 and 20.1 drivers for Proxmox VE 9.2+ with kernel 7.x
+  - Support for kernel 7.0.2-6-pve and later versions
+- **Expanded Driver Support**: Added vGPU 19.4, 19.5, 20.0, 20.1 drivers
+  - 19.5: 580.159.01
+  - 19.4: 580.126.08
+  - 20.0: 595.58.02 (Kernel 7.x support)
+  - 20.1: 595.71.03 (ZIP format)
+- **Repository Manager Fix**: Replaced sed with awk for better bash compatibility
+  - Fixes duplicate repository warnings on Proxmox 9.2+
+- **SR-IOV Service**: Automatic SR-IOV enablement for native vGPU cards
+  - Installs pve-nvidia-vgpu-helper package
+  - Enables pve-nvidia-sriov@ALL.service automatically
+  - Shows vGPU virtual functions after installation
+- **Smart Download Management**: All drivers now skip re-download if file already exists
+  - Host drivers: checks if .run file is executable
+  - ZIP files: validates with unzip -t before extraction
+  - Guest drivers: skips if file already present
+- **Better Download Tools**: Switched to wget for all downloads
+  - Better progress display with time and speed estimates
+  - More reliable than curl for large files
+- **Proxmox VE 9.2 Support**: Full compatibility with latest Proxmox VE 9.2.2
+
+Changes in version 1.75 (previous release)
 - **Kernel Compatibility Management**: Automatic kernel downgrade for vGPU unlock compatibility
   - Detects when running Proxmox VE 9.1.1+ with kernel 6.17 or higher
   - Automatically downgrades and pin to kernel 6.14.11-4-pve for vGPU patch compatibility
@@ -158,8 +192,14 @@ Changes in version 1.1 (original author wvthoog's latest release)
 
 ## Supported NVIDIA Driver Versions
 
+### v20.x Series (Kernel 7.x Support)
+- **20.1**: 595.71.03 (latest, ZIP format)
+- **20.0**: 595.58.02 (Kernel 7.x support)
+
 ### v19.x Series (Native vGPU Only)
-- **19.3**: 580.105.06 (latest release)
+- **19.5**: 580.159.01 (latest release)
+- **19.4**: 580.126.08
+- **19.3**: 580.105.06
 - **19.2**: 580.95.02 (supports RTX PRO 6000D)
 - **19.1**: 580.82.02 (supports RTX PRO 6000 Blackwell Server Edition)
 - **19.0**: 580.65.05 (recommended for Proxmox 8/9)
@@ -234,52 +274,45 @@ Changes in version 1.1 (original author wvthoog's latest release)
 - Optional vgpu_unlock-rs compilation
 
 **Step 2 (Driver Installation):**
-- Smart driver download with existence checking and MD5 verification
+- Smart driver download with file existence checking
 - Driver installation with appropriate flags
 - System service configuration
 - Guest driver download (optional)
 - Licensing server setup (optional)
 
-### Smart Download Features (v1.73+)
+### Smart Download Features (v1.8+)
 
 The installer now includes intelligent download management:
 
 **File Existence Checking:**
 - Before downloading, the installer checks if the driver file already exists
-- MD5 checksum verification for existing files
-- Automatic decision-making based on file integrity
+- Skips download if file is valid (executable for .run, valid ZIP for .zip)
+- Automatic decision-making based on file validity
 
 **Download Scenarios:**
-- **File exists and MD5 matches**: Skips download with notification
-- **File exists but MD5 mismatches**: Backs up old file and re-downloads
+- **File exists and is valid**: Skips download with notification
+- **File exists but is invalid**: Re-downloads the file
 - **File doesn't exist**: Proceeds with normal download
 
 **User Notifications:**
 ```
-[+] Driver file NVIDIA-Linux-x86_64-xxx-vgpu-kvm.run already exists and MD5 checksum matches. Skipping download.
-[-] Driver file exists but MD5 checksum does not match. Re-downloading the file...
-[+] Downloading vGPU NVIDIA-Linux-x86_64-xxx-vgpu-kvm.run host driver
+[+] Driver file already exists, skipping download
+[-] Driver file exists but not executable, re-downloading...
+[+] ZIP file is valid, skipping download
 ```
 
-### Kernel Compatibility Management (v1.75+)
+### Kernel Compatibility (v1.8+)
 
-Starting from v1.75, the installer includes automatic kernel compatibility management for vGPU unlock scenarios:
+The installer supports kernel 7.x with vGPU 20.0 and 20.1:
 
-**Automatic Kernel Downgrade:**
-- Detects when running Proxmox VE 9.1.1+ with kernel 6.17 or higher
-- Automatically installs and pins kernel 6.14.11-4-pve for vGPU patch compatibility
-- Only applies to vgpu_unlock scenarios (VGPU_SUPPORT="Yes")
+**Kernel 7.x Support:**
+- vGPU 20.0 (595.58.02) and 20.1 (595.71.03) support kernel 7.x
+- Proxmox VE 9.2+ with kernel 7.0.2-6-pve and later
+- No kernel downgrade needed for these versions
 
-**Why Kernel Downgrade is Needed:**
-- NVIDIA vGPU patches require specific kernel headers (os-interface.h and other NVIDIA driver headers)
-- Kernel 6.17+ in Proxmox VE 9.1.1+ may not include compatible headers for vGPU patching
-- Kernel 6.14.11-4-pve (from Proxmox VE 9.0.1) provides the necessary headers for successful patching
-
-**User Experience:**
-- Transparent process - no user intervention required
-- Clear notifications when kernel downgrade occurs
-- Automatic reboot prompt with downgrade explanation
-- Kernel remains pinned for consistent vGPU environment
+**Older Kernel Support:**
+- vGPU 19.x and earlier work with kernel 6.14-6.16
+- Kernel 6.17+ requires vGPU 20.0+ or manual kernel downgrade
 
 ### Multi-GPU Systems
 
